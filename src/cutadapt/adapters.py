@@ -1090,64 +1090,9 @@ class IndexedAdapters(Matchable, ABC):
 
     AdapterIndex = Dict[str, Tuple[SingleAdapter, int, int]]
 
-    def __init__(self, adapters):
-        """All given adapters must be of the same type"""
-        super().__init__(name="indexed_adapters")
-        if not adapters:
-            raise ValueError("Adapter list is empty")
-        for adapter in adapters:
-            self._accept(adapter)
-        self._adapters = adapters
-        self._multiple_adapters = MultipleAdapters(adapters)
-        self._lengths, self._index = self._make_index()
-        logger.debug(
-            "String lengths in the index: %s", sorted(self._lengths, reverse=True)
-        )
-        if len(self._lengths) == 1:
-            self._length = self._lengths[0]
-            self.match_to = self._match_to_one_length
-        else:
-            self.match_to = self._match_to_multiple_lengths
-        self._make_affix = self._get_make_affix()
-
-    def __repr__(self):
-        return f"{self.__class__.__name__}(adapters={self._adapters!r})"
-
-    def match_to(self, sequence: str):
-        """Never called because it gets overwritten in __init__"""
-
-    @abstractmethod
-    def _get_make_affix(self):
-        pass
-
     @abstractmethod
     def _make_match(self, adapter, length, matches, errors, sequence) -> SingleMatch:
         pass
-
-    @classmethod
-    def _accept(cls, adapter):
-        """Raise a ValueError if the adapter is not acceptable"""
-        if adapter.read_wildcards:
-            raise ValueError("Wildcards in the read not supported")
-        if adapter.adapter_wildcards:
-            raise ValueError("Wildcards in the adapter not supported")
-        k = int(len(adapter) * adapter.max_error_rate)
-        if k > 2:
-            raise ValueError("Error rate too high")
-
-    @classmethod
-    def is_acceptable(cls, adapter):
-        """
-        Return whether this adapter is acceptable for being used in an index
-
-        Adapters are not acceptable if they allow wildcards, allow too many errors,
-        or would lead to a very large index.
-        """
-        try:
-            cls._accept(adapter)
-        except ValueError:
-            return False
-        return True
 
     def _make_index(self) -> Tuple[List[int], "AdapterIndex"]:
         logger.info("Building index of %s adapters ...", len(self._adapters))
@@ -1199,6 +1144,50 @@ class IndexedAdapters(Matchable, ABC):
             return None
         return self._make_match(adapter, self._length, m, e, sequence)
 
+    def __init__(self, adapters):
+        """All given adapters must be of the same type"""
+        super().__init__(name="indexed_adapters")
+        if not adapters:
+            raise ValueError("Adapter list is empty")
+        for adapter in adapters:
+            self._accept(adapter)
+        self._adapters = adapters
+        self._multiple_adapters = MultipleAdapters(adapters)
+        self._lengths, self._index = self._make_index()
+        logger.debug(
+            "String lengths in the index: %s", sorted(self._lengths, reverse=True)
+        )
+        if len(self._lengths) == 1:
+            self._length = self._lengths[0]
+            self.match_to = self._match_to_one_length
+        else:
+            self.match_to = self._match_to_multiple_lengths
+        self._make_affix = self._get_make_affix()
+
+    @classmethod
+    def _accept(cls, adapter):
+        """Raise a ValueError if the adapter is not acceptable"""
+        if adapter.read_wildcards:
+            raise ValueError("Wildcards in the read not supported")
+        if adapter.adapter_wildcards:
+            raise ValueError("Wildcards in the adapter not supported")
+        k = int(len(adapter) * adapter.max_error_rate)
+        if k > 2:
+            raise ValueError("Error rate too high")
+
+    def enable_debug(self):
+        pass
+
+    def __repr__(self):
+        return f"{self.__class__.__name__}(adapters={self._adapters!r})"
+
+    @abstractmethod
+    def _get_make_affix(self):
+        pass
+
+    def match_to(self, sequence: str):
+        """Never called because it gets overwritten in __init__"""
+
     def _match_to_multiple_lengths(self, sequence: str):
         """
         Match the adapters against a string and return a Match that represents
@@ -1238,8 +1227,19 @@ class IndexedAdapters(Matchable, ABC):
         else:
             return self._make_match(best_adapter, best_length, best_m, best_e, sequence)
 
-    def enable_debug(self):
-        pass
+    @classmethod
+    def is_acceptable(cls, adapter):
+        """
+        Return whether this adapter is acceptable for being used in an index
+
+        Adapters are not acceptable if they allow wildcards, allow too many errors,
+        or would lead to a very large index.
+        """
+        try:
+            cls._accept(adapter)
+        except ValueError:
+            return False
+        return True
 
 
 class IndexedPrefixAdapters(IndexedAdapters):
