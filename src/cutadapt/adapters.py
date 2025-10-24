@@ -419,7 +419,7 @@ class RemoveBeforeMatch(SingleMatch):
         return the part after the match if this is not a 'front' adapter (3').
         This can be an empty string.
         """
-        return self.sequence[: self.rstart]
+        return self.sequence[self.rstop :]
 
     def remainder_interval(self) -> Tuple[int, int]:
         """
@@ -439,7 +439,7 @@ class RemoveBeforeMatch(SingleMatch):
         return read[self.rstop :]
 
     def removed_sequence_length(self) -> int:
-        return self.rstop
+        return self.rstart
 
 
 class RemoveAfterMatch(SingleMatch):
