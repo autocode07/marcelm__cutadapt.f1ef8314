@@ -215,11 +215,6 @@ class LinkedAdapterStatistics(AdapterStatistics):
         return self
 
     def add_match(self, match: "LinkedMatch"):
-        # TODO this is duplicated code
-        if match.front_match:
-            self.front.errors[match.front_match.removed_sequence_length()][
-                match.errors
-            ] += 1
         if match.back_match:
             adjacent_base = match.back_match.adjacent_base()
             self.back.errors[match.back_match.removed_sequence_length()][
