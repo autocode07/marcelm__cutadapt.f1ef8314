@@ -573,10 +573,7 @@ class SingleAdapter(Adapter, ABC):
             for c in self.sequence:
                 if c not in iupac:
                     if c == "I":
-                        extra = (
-                            "For inosine, consider using N instead and please comment "
-                            "on <https://github.com/marcelm/cutadapt/issues/546>."
-                        )
+                        pass
                     else:
                         extra = "Use only characters 'ABCDGHKMNRSTUVWXY'."
                     raise InvalidCharacter(
@@ -589,7 +586,6 @@ class SingleAdapter(Adapter, ABC):
         ) <= set("ACGT")
         self.read_wildcards: bool = read_wildcards
         self.indels: bool = indels
-        self.aligner = self._aligner()
 
     def _make_aligner(self, flags: int) -> Aligner:
         # TODO
