@@ -655,7 +655,8 @@ class FrontAdapter(SingleAdapter):
         super().__init__(*args, **kwargs)
 
     def descriptive_identifier(self) -> str:
-        return "regular_five_prime"
+        """TODO: Implement this function"""
+        pass
 
     def _aligner(self) -> Aligner:
         return self._make_aligner(
