@@ -1266,6 +1266,7 @@ class IndexedPrefixAdapters(IndexedAdapters):
 
     @staticmethod
     def _make_prefix(s, n):
+        """TODO: Implement this function"""
         return s[:n]
 
 
