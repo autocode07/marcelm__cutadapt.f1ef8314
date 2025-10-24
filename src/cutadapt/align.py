@@ -49,15 +49,6 @@ def edit_distance(s: str, t: str) -> int:
     for j in range(1, n + 1):
         prev = costs[0]
         costs[0] += 1
-        for i in range(1, m + 1):
-            match = int(s[i - 1] == t[j - 1])
-            c = min(
-                prev + 1 - match,
-                costs[i] + 1,
-                costs[i - 1] + 1,
-            )
-            prev = costs[i]
-            costs[i] = c
     return costs[-1]
 
 
