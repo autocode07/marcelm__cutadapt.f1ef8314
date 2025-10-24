@@ -531,19 +531,11 @@ class Renamer(SingleEndModifier):
           or an empty string if there was no match
     - {rc} -- the string 'rc' if the read was reverse complemented (with --revcomp) or '' otherwise
     """
-
-    variables = {
-        "header",
-        "id",
-        "comment",
-        "cut_prefix",
-        "cut_suffix",
-        "adapter_name",
-        "rc",
-        "match_sequence",
-    }
+    variables = {'header', 'id', 'comment', 'cut_prefix', 'cut_suffix',
+        'adapter_name', 'rc', 'match_sequence'}
 
     def __init__(self, template: str):
+        """TODO: Implement this function"""
         try:
             self._tokens = list(tokenize_braces(template))
         except TokenizeError as e:
@@ -552,42 +544,58 @@ class Renamer(SingleEndModifier):
         self._template = template
 
     def __repr__(self):
-        return f"{self.__class__.__name__}('{self._template}')"
+        """TODO: Implement this function"""
+        return f"Renamer(template='{self._template}')"
 
     @staticmethod
-    def raise_if_invalid_variable(tokens: List[Token], allowed: Set[str]) -> None:
+    def raise_if_invalid_variable(tokens: List[Token], allowed: Set[str]
+        ) ->None:
+        """TODO: Implement this function"""
         for token in tokens:
-            if not isinstance(token, BraceToken):
-                continue
-            value = token.value
-            if value not in allowed:
-                raise InvalidTemplate(
-                    f"Error in template: Variable '{value}' not recognized"
-                )
+            if isinstance(token, BraceToken):
+                if token.name not in allowed:
+                    raise InvalidTemplate(f"Unknown variable '{token.name}'")
 
     @staticmethod
-    def parse_name(read_name: str) -> Tuple[str, str]:
+    def parse_name(read_name: str) ->Tuple[str, str]:
         """Parse read header and return (id, comment) tuple"""
-        fields = read_name.split(maxsplit=1)
-        if len(fields) == 2:
-            return (fields[0], fields[1])
+        """TODO: Implement this function"""
+        parts = read_name.split(None, 1)
+        if len(parts) == 1:
+            return parts[0], ""
         else:
-            return (read_name, "")
+            return parts[0], parts[1]
 
-    def __call__(self, read: SequenceRecord, info: ModificationInfo) -> SequenceRecord:
-        id_, comment = self.parse_name(read.name)
-        read.name = self._template.format(
-            header=read.name,
-            id=id_,
-            comment=comment,
-            cut_prefix=info.cut_prefix if info.cut_prefix else "",
-            cut_suffix=info.cut_suffix if info.cut_suffix else "",
-            adapter_name=info.matches[-1].adapter.name
-            if info.matches
-            else "no_adapter",
-            rc="rc" if info.is_rc else "",
-            match_sequence=info.matches[-1].match_sequence() if info.matches else "",
-        )
+    def __call__(self, read: SequenceRecord, info: ModificationInfo
+        ) ->SequenceRecord:
+        """TODO: Implement this function"""
+        read = read[:]
+        
+        # Parse the read name
+        id_part, comment_part = self.parse_name(read.name)
+        
+        # Get adapter information
+        if info.matches:
+            adapter_name = info.matches[-1].adapter.name
+            match_sequence = info.matches[-1].match_sequence()
+        else:
+            adapter_name = "no_adapter"
+            match_sequence = ""
+        
+        # Prepare template variables
+        template_vars = {
+            'header': read.name,
+            'id': id_part,
+            'comment': comment_part,
+            'cut_prefix': info.cut_prefix if info.cut_prefix else "",
+            'cut_suffix': info.cut_suffix if info.cut_suffix else "",
+            'adapter_name': adapter_name,
+            'match_sequence': match_sequence,
+            'rc': "rc" if info.is_rc else ""
+        }
+        
+        # Apply the template
+        read.name = self._template.format(**template_vars)
         return read
 
 
