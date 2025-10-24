@@ -104,7 +104,7 @@ class PairedEndModifierWrapper(PairedEndModifier):
         return self._modifier1(read1, info1), self._modifier2(read2, info2)
 
 
-class AdapterCutter(SingleEndModifier):
+class AdapterCutter():
     """
     Repeatedly find one of multiple adapters in reads.
     The number of times the search is repeated is specified by the
