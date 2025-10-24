@@ -783,13 +783,10 @@ class NonInternalFrontAdapter(FrontAdapter):
         # The locate function takes care of uppercasing the sequence
         alignment = self.aligner.locate(sequence)
         if self._debug:
-            try:
-                print(self.aligner.dpmatrix)
-            except AttributeError:
-                pass
+            pass
         if alignment is None:
             return None
-        return RemoveBeforeMatch(*alignment, adapter=self, sequence=sequence)  # type: ignore
+        return RemoveBeforeMatch(*alignment, adapter=self, sequence=sequence)
 
     def spec(self) -> str:
         return f"X{self.sequence}..."
