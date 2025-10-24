@@ -1047,9 +1047,6 @@ class MultipleAdapters(Matchable):
     def __getitem__(self, item):
         return self._adapters[item]
 
-    def __len__(self):
-        return len(self._adapters)
-
     def match_to(self, sequence: str) -> Optional[SingleMatch]:
         """
         Find the adapter that best matches the sequence.
